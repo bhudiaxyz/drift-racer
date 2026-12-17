@@ -1,5 +1,5 @@
 /**
- * Audio — tiny WebAudio synth: effects for every game event and a procedural tribal soundtrack.
+ * Audio — tiny WebAudio synth: effects for every game event and a procedural drift soundtrack.
  * No audio files. Follows mayhem-miner's synth (same voices, buses and look-ahead scheduler).
  *
  * Highlights
