@@ -1,6 +1,6 @@
 # Drift Racer
 
-Drift Racer is a browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit. Paying homage to the iconic arcade racing games of the 1990s, it combines high-speed anti-gravity competition with its own procedurally generated voxel worlds, original hovercraft and distinctive retro-inspired artwork. A nostalgic racing experience reinvented for the modern web.
+A browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit. Paying homage to the iconic arcade racing games of the 1990s, it combines high-speed anti-gravity competition with its own procedurally generated voxel worlds, original hovercraft and distinctive retro-inspired artwork. A nostalgic racing experience reinvented for the modern web.
 
 The project uses the macro + micro voxel mesher inherited from the Tribal Lands family of projects as its primary world-art technology. Track surfaces, hovercraft, terrain chunks, rocks, trees, shrubs, towers and luminous details use the shared mesher. Terrain chunks use variable macro-voxel sizes with micro-voxel subdivision and distance-based LOD; repeated scenery uses instancing.
 
