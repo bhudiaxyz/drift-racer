@@ -1,6 +1,6 @@
 {
     "name": "drift-racer",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "description": "A browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit.",
     "license": "MIT",
     "private": true,
@@ -10,8 +10,7 @@
         "build": "tsc --noEmit && vite build",
         "typecheck": "tsc --noEmit",
         "preview": "vite preview --port 5042 --strictPort",
-        "check": "node --import ./scripts/ts-resolve.mjs scripts/check.ts",
-        "layers": "node --import ./scripts/ts-resolve.mjs scripts/layers.ts",
+        "check": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/check.ts",
         "format": "prettier --write \"src/**/*.{ts,css}\" \"scripts/**/*.ts\" vite.config.ts index.html"
     },
     "dependencies": {
