@@ -46,7 +46,9 @@ export function noise2(seed: number) {
                 lerp(hash2(xi, yi, seed), hash2(xi + 1, yi, seed), u),
                 lerp(hash2(xi, yi + 1, seed), hash2(xi + 1, yi + 1, seed), u),
                 v
-            ) * 2 - 1
+            ) *
+                2 -
+            1
         );
     };
 }

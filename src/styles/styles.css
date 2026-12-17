@@ -1,77 +1,1009 @@
 @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
-:root{font-family:"Rajdhani",sans-serif;color:#eaf8ff;background:#070d1b;font-synthesis:none;--cyan:#63f4ff;--pink:#ff4e9b;--muted:#8ba5b8}
-*{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}body{background:#070d1b}button{font:inherit;color:inherit;cursor:pointer}#race-view{position:absolute;inset:0;width:100%;height:100%;display:block}
-.scanlines{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.14;background:repeating-linear-gradient(0deg,transparent 0 3px,#07101d 4px 5px);mix-blend-mode:multiply}
-.topbar{position:absolute;z-index:5;top:0;left:0;right:0;padding:28px 4.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #8beeff20;background:linear-gradient(#050b18b8,transparent)}
-.brand{font:800 20px Orbitron;letter-spacing:.12em;color:#f4fcff}.brand span{color:var(--cyan)}.brand small{display:block;margin-top:5px;font:11px "Share Tech Mono";letter-spacing:.24em;color:#7c9caf}.top-right{display:flex;align-items:center;gap:24px}.signal,.eyebrow,.hero-meta,.hud-label,.track-name,.race-bottom,.corner-mark{font:12px "Share Tech Mono";letter-spacing:.14em;color:#85a7bd}.signal{color:#79f9cf}.icon-btn{border:1px solid #8beeff55;background:#0b1a2b88;padding:8px 14px;color:var(--cyan)}
-.screen{position:absolute;z-index:4;left:9vw;top:22%;width:min(610px,82vw);animation:rise .65s ease both}.hidden{display:none!important}.eyebrow{color:var(--cyan);margin-bottom:22px}.screen h1,.screen h2,.modal h2{font:800 clamp(56px,8.8vw,112px)/.86 Orbitron;letter-spacing:-.07em;margin:0;text-shadow:0 0 42px #3ad9ff35}.screen h1 em,.screen h2 em,.modal h2 em{font-style:normal;color:var(--cyan);text-shadow:0 0 32px #29dfff75}.lead{font-size:25px;letter-spacing:.06em;color:#b7c9d7;margin:28px 0 35px}.hero-actions{display:flex;gap:14px}.primary,.secondary{min-height:52px;padding:0 25px;border:1px solid var(--cyan);font:700 13px Orbitron;letter-spacing:.12em;transition:.2s}.primary{background:var(--cyan);color:#04111c;box-shadow:0 0 24px #28dfff40}.primary b{margin-left:30px}.primary:hover{background:#c8fbff;box-shadow:0 0 35px #28dfff90}.secondary{background:#071323aa;color:#c3d6e3;border-color:#9ab8ca55}.secondary:hover{border-color:var(--cyan);color:var(--cyan)}.hero-meta{display:flex;gap:30px;margin-top:72px;font-size:10px;color:#7190a5}
-#garage{top:16%;width:min(640px,82vw)}#garage h2,#manual h2{font-size:clamp(42px,6vw,70px);margin-bottom:26px}.track-list{display:grid;gap:9px;max-width:570px}.track-card{display:grid;grid-template-columns:48px 1fr auto 24px;align-items:center;text-align:left;gap:16px;padding:13px 18px;background:#08182bc9;border:1px solid #8beeff30;backdrop-filter:blur(12px)}.track-card>span{font:14px "Share Tech Mono";color:var(--cyan)}.track-card b{font:600 17px Orbitron;letter-spacing:.08em}.track-card small{font:12px "Share Tech Mono";color:#8ba5b8}.track-card i{color:var(--cyan);font-style:normal}.track-card.active,.track-card:hover{border-color:var(--cyan);background:#0d2a3d}.garage-actions{display:flex;justify-content:space-between;margin-top:20px;max-width:570px}
-.manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0 28px}.manual-grid p{margin:0;padding:12px;background:#0b1b2c;border-left:2px solid var(--cyan)}.manual-grid b,.manual-grid span{display:block}.manual-grid b{font:15px "Share Tech Mono";color:var(--cyan)}.manual-grid span{font:11px "Share Tech Mono";color:#8ba5b8;margin-top:4px}
-.hud{position:absolute;z-index:4;inset:0;pointer-events:none}.hud-left,.hud-center,.hud-right{position:absolute;top:120px;padding:14px 18px;background:#06111dcc;border:1px solid #80dfff35;backdrop-filter:blur(10px)}.hud-left{left:4vw}.hud-center{left:50%;transform:translateX(-50%);text-align:center;min-width:190px}.hud-right{right:4vw;text-align:right;min-width:190px}.lap{font:700 40px Orbitron;color:var(--cyan)}.lap span{font-size:15px;color:#a6bbc9}.track-name{margin-top:6px;font-size:10px}.position b{font:700 34px Orbitron;color:var(--cyan)}.position span{font:11px "Share Tech Mono";color:#a4bac8}.countdown{font:800 44px Orbitron;color:var(--pink);text-shadow:0 0 28px #ff3e9c}.speed b{font:700 42px Orbitron;color:#fff}.speed span{font:11px "Share Tech Mono";color:var(--cyan)}.speedbar{height:3px;background:#ffffff25;margin:5px 0 9px}.speedbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 12px var(--cyan)}.timer{font:14px "Share Tech Mono";color:#c2d7e5}.race-bottom{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:24px;white-space:nowrap;font-size:10px}.pause-btn{pointer-events:auto;border:1px solid #85dffb66;background:#081b2d;color:var(--cyan);padding:5px 13px;margin-top:-8px}
-.modal{position:absolute;z-index:8;inset:0;display:grid;place-items:center;background:#020814b9;backdrop-filter:blur(12px)}.modal-card{width:min(420px,90vw);padding:38px;background:#081728ed;border:1px solid #72eaff66;box-shadow:0 0 80px #1ac8f51c}.modal h2{font-size:52px;margin:12px 0 25px}.modal h2 span{color:var(--pink)}.modal-card button{width:100%;margin-top:10px}.modal-card p{font:13px "Share Tech Mono";color:var(--cyan);margin-bottom:20px}
-.touch-controls{display:none;position:absolute;z-index:7;bottom:58px;left:0;right:0;justify-content:space-between;padding:0 20px;pointer-events:none}.touch-controls button{pointer-events:auto;background:#07182cbb;border:1px solid #7be9ff66;color:var(--cyan);min-width:48px;height:48px;border-radius:8px;font:12px "Share Tech Mono";touch-action:none}.corner-mark{position:absolute;z-index:4;right:24px;bottom:22px;font-size:10px}.corner-mark span{color:var(--pink)}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:700px){.topbar{padding:18px 5vw}.brand{font-size:15px}.signal{display:none}.screen{top:22%;left:7vw}.screen h1{font-size:clamp(52px,15vw,88px)}.lead{font-size:19px}.hero-meta{margin-top:48px;display:grid;gap:8px}.hero-actions{flex-wrap:wrap}.primary,.secondary{min-height:47px;padding:0 16px;font-size:11px}.track-card{grid-template-columns:32px 1fr 20px}.track-card small{display:none}#garage{top:15%}.hud-left,.hud-center,.hud-right{top:85px;padding:9px 10px}.hud-left{left:3vw}.hud-right{right:3vw;min-width:125px}.hud-center{min-width:120px}.lap{font-size:28px}.speed b{font-size:29px}.race-bottom{display:none}.touch-controls{display:flex}.manual-grid{gap:8px}.manual-grid p{padding:9px}.corner-mark{display:none}}
-@media(orientation:portrait) and (max-width:700px){.hud-left,.hud-center,.hud-right{top:72px}.touch-controls{bottom:25px}.screen{top:19%}}
+:root {
+    font-family: "Rajdhani", sans-serif;
+    color: #eaf8ff;
+    background: #070d1b;
+    font-synthesis: none;
+    --cyan: #63f4ff;
+    --pink: #ff4e9b;
+    --muted: #8ba5b8;
+}
+* {
+    box-sizing: border-box;
+}
+html,
+body,
+#app {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+body {
+    background: #070d1b;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+#race-view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.14;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, #07101d 4px 5px);
+    mix-blend-mode: multiply;
+}
+.topbar {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 28px 4.5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #8beeff20;
+    background: linear-gradient(#050b18b8, transparent);
+}
+.brand {
+    font: 800 20px Orbitron;
+    letter-spacing: 0.12em;
+    color: #f4fcff;
+}
+.brand span {
+    color: var(--cyan);
+}
+.brand small {
+    display: block;
+    margin-top: 5px;
+    font: 11px "Share Tech Mono";
+    letter-spacing: 0.24em;
+    color: #7c9caf;
+}
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.signal,
+.eyebrow,
+.hero-meta,
+.hud-label,
+.track-name,
+.race-bottom,
+.corner-mark {
+    font: 12px "Share Tech Mono";
+    letter-spacing: 0.14em;
+    color: #85a7bd;
+}
+.signal {
+    color: #79f9cf;
+}
+.icon-btn {
+    border: 1px solid #8beeff55;
+    background: #0b1a2b88;
+    padding: 8px 14px;
+    color: var(--cyan);
+}
+.screen {
+    position: absolute;
+    z-index: 4;
+    left: 9vw;
+    top: 22%;
+    width: min(610px, 82vw);
+    animation: rise 0.65s ease both;
+}
+.hidden {
+    display: none !important;
+}
+.eyebrow {
+    color: var(--cyan);
+    margin-bottom: 22px;
+}
+.screen h1,
+.screen h2,
+.modal h2 {
+    font: 800 clamp(56px, 8.8vw, 112px)/0.86 Orbitron;
+    letter-spacing: -0.07em;
+    margin: 0;
+    text-shadow: 0 0 42px #3ad9ff35;
+}
+.screen h1 em,
+.screen h2 em,
+.modal h2 em {
+    font-style: normal;
+    color: var(--cyan);
+    text-shadow: 0 0 32px #29dfff75;
+}
+.lead {
+    font-size: 25px;
+    letter-spacing: 0.06em;
+    color: #b7c9d7;
+    margin: 28px 0 35px;
+}
+.hero-actions {
+    display: flex;
+    gap: 14px;
+}
+.primary,
+.secondary {
+    min-height: 52px;
+    padding: 0 25px;
+    border: 1px solid var(--cyan);
+    font: 700 13px Orbitron;
+    letter-spacing: 0.12em;
+    transition: 0.2s;
+}
+.primary {
+    background: var(--cyan);
+    color: #04111c;
+    box-shadow: 0 0 24px #28dfff40;
+}
+.primary b {
+    margin-left: 30px;
+}
+.primary:hover {
+    background: #c8fbff;
+    box-shadow: 0 0 35px #28dfff90;
+}
+.secondary {
+    background: #071323aa;
+    color: #c3d6e3;
+    border-color: #9ab8ca55;
+}
+.secondary:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+.hero-meta {
+    display: flex;
+    gap: 30px;
+    margin-top: 72px;
+    font-size: 10px;
+    color: #7190a5;
+}
+#garage {
+    top: 16%;
+    width: min(640px, 82vw);
+}
+#garage h2,
+#manual h2 {
+    font-size: clamp(42px, 6vw, 70px);
+    margin-bottom: 26px;
+}
+.track-list {
+    display: grid;
+    gap: 9px;
+    max-width: 570px;
+}
+.track-card {
+    display: grid;
+    grid-template-columns: 48px 1fr auto 24px;
+    align-items: center;
+    text-align: left;
+    gap: 16px;
+    padding: 13px 18px;
+    background: #08182bc9;
+    border: 1px solid #8beeff30;
+    backdrop-filter: blur(12px);
+}
+.track-card > span {
+    font: 14px "Share Tech Mono";
+    color: var(--cyan);
+}
+.track-card b {
+    font: 600 17px Orbitron;
+    letter-spacing: 0.08em;
+}
+.track-card small {
+    font: 12px "Share Tech Mono";
+    color: #8ba5b8;
+}
+.track-card i {
+    color: var(--cyan);
+    font-style: normal;
+}
+.track-card.active,
+.track-card:hover {
+    border-color: var(--cyan);
+    background: #0d2a3d;
+}
+.garage-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    max-width: 570px;
+}
+.manual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 25px 0 28px;
+}
+.manual-grid p {
+    margin: 0;
+    padding: 12px;
+    background: #0b1b2c;
+    border-left: 2px solid var(--cyan);
+}
+.manual-grid b,
+.manual-grid span {
+    display: block;
+}
+.manual-grid b {
+    font: 15px "Share Tech Mono";
+    color: var(--cyan);
+}
+.manual-grid span {
+    font: 11px "Share Tech Mono";
+    color: #8ba5b8;
+    margin-top: 4px;
+}
+.hud {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+}
+.hud-left,
+.hud-center,
+.hud-right {
+    position: absolute;
+    top: 120px;
+    padding: 14px 18px;
+    background: #06111dcc;
+    border: 1px solid #80dfff35;
+    backdrop-filter: blur(10px);
+}
+.hud-left {
+    left: 4vw;
+}
+.hud-center {
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    min-width: 190px;
+}
+.hud-right {
+    right: 4vw;
+    text-align: right;
+    min-width: 190px;
+}
+.lap {
+    font: 700 40px Orbitron;
+    color: var(--cyan);
+}
+.lap span {
+    font-size: 15px;
+    color: #a6bbc9;
+}
+.track-name {
+    margin-top: 6px;
+    font-size: 10px;
+}
+.position b {
+    font: 700 34px Orbitron;
+    color: var(--cyan);
+}
+.position span {
+    font: 11px "Share Tech Mono";
+    color: #a4bac8;
+}
+.countdown {
+    font: 800 44px Orbitron;
+    color: var(--pink);
+    text-shadow: 0 0 28px #ff3e9c;
+}
+.speed b {
+    font: 700 42px Orbitron;
+    color: #fff;
+}
+.speed span {
+    font: 11px "Share Tech Mono";
+    color: var(--cyan);
+}
+.speedbar {
+    height: 3px;
+    background: #ffffff25;
+    margin: 5px 0 9px;
+}
+.speedbar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
+    box-shadow: 0 0 12px var(--cyan);
+}
+.timer {
+    font: 14px "Share Tech Mono";
+    color: #c2d7e5;
+}
+.race-bottom {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 24px;
+    white-space: nowrap;
+    font-size: 10px;
+}
+.pause-btn {
+    pointer-events: auto;
+    border: 1px solid #85dffb66;
+    background: #081b2d;
+    color: var(--cyan);
+    padding: 5px 13px;
+    margin-top: -8px;
+}
+.modal {
+    position: absolute;
+    z-index: 8;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #020814b9;
+    backdrop-filter: blur(12px);
+}
+.modal-card {
+    width: min(420px, 90vw);
+    padding: 38px;
+    background: #081728ed;
+    border: 1px solid #72eaff66;
+    box-shadow: 0 0 80px #1ac8f51c;
+}
+.modal h2 {
+    font-size: 52px;
+    margin: 12px 0 25px;
+}
+.modal h2 span {
+    color: var(--pink);
+}
+.modal-card button {
+    width: 100%;
+    margin-top: 10px;
+}
+.modal-card p {
+    font: 13px "Share Tech Mono";
+    color: var(--cyan);
+    margin-bottom: 20px;
+}
+.touch-controls {
+    display: none;
+    position: absolute;
+    z-index: 7;
+    bottom: 58px;
+    left: 0;
+    right: 0;
+    justify-content: space-between;
+    padding: 0 20px;
+    pointer-events: none;
+}
+.touch-controls button {
+    pointer-events: auto;
+    background: #07182cbb;
+    border: 1px solid #7be9ff66;
+    color: var(--cyan);
+    min-width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    font: 12px "Share Tech Mono";
+    touch-action: none;
+}
+.corner-mark {
+    position: absolute;
+    z-index: 4;
+    right: 24px;
+    bottom: 22px;
+    font-size: 10px;
+}
+.corner-mark span {
+    color: var(--pink);
+}
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (max-width: 700px) {
+    .topbar {
+        padding: 18px 5vw;
+    }
+    .brand {
+        font-size: 15px;
+    }
+    .signal {
+        display: none;
+    }
+    .screen {
+        top: 22%;
+        left: 7vw;
+    }
+    .screen h1 {
+        font-size: clamp(52px, 15vw, 88px);
+    }
+    .lead {
+        font-size: 19px;
+    }
+    .hero-meta {
+        margin-top: 48px;
+        display: grid;
+        gap: 8px;
+    }
+    .hero-actions {
+        flex-wrap: wrap;
+    }
+    .primary,
+    .secondary {
+        min-height: 47px;
+        padding: 0 16px;
+        font-size: 11px;
+    }
+    .track-card {
+        grid-template-columns: 32px 1fr 20px;
+    }
+    .track-card small {
+        display: none;
+    }
+    #garage {
+        top: 15%;
+    }
+    .hud-left,
+    .hud-center,
+    .hud-right {
+        top: 85px;
+        padding: 9px 10px;
+    }
+    .hud-left {
+        left: 3vw;
+    }
+    .hud-right {
+        right: 3vw;
+        min-width: 125px;
+    }
+    .hud-center {
+        min-width: 120px;
+    }
+    .lap {
+        font-size: 28px;
+    }
+    .speed b {
+        font-size: 29px;
+    }
+    .race-bottom {
+        display: none;
+    }
+    .touch-controls {
+        display: flex;
+    }
+    .manual-grid {
+        gap: 8px;
+    }
+    .manual-grid p {
+        padding: 9px;
+    }
+    .corner-mark {
+        display: none;
+    }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+    .hud-left,
+    .hud-center,
+    .hud-right {
+        top: 72px;
+    }
+    .touch-controls {
+        bottom: 25px;
+    }
+    .screen {
+        top: 19%;
+    }
+}
 
 /* Expanded garage, championship and race-combat presentation. */
-.craft-select{display:grid;grid-template-columns:110px minmax(180px,1fr);gap:8px 14px;align-items:center;margin:18px 0;color:#8faec9;font-size:10px;letter-spacing:.18em}.craft-select select{background:#0b1b30;border:1px solid #31506a;color:#d8f7ff;padding:12px;font:inherit;letter-spacing:.08em}.craft-select span{grid-column:2;color:#6be8f2;font-size:9px}.champ-stats{display:flex;gap:34px;margin:22px 0}.champ-stats div{display:grid;gap:4px}.champ-stats b{font-size:30px;color:#66efff}.champ-stats span,.history span{font-size:9px;letter-spacing:.15em;color:#86a5bd}.history{max-width:540px;max-height:190px;overflow:auto;margin:12px 0 22px;border-top:1px solid #24425c}.history p{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1c354d;font-size:11px;letter-spacing:.08em}.hullbar{width:110px;height:4px;background:#24374b;margin-top:12px}.hullbar i{display:block;height:100%;background:#5ce8ef;transition:width .12s}.hud-left small{font-size:8px;letter-spacing:.15em;color:#7292ac}.weapon-hud{display:grid;gap:3px;margin-top:12px;text-align:right}.weapon-hud span,.weapon-hud small{font-size:8px;letter-spacing:.14em;color:#82a4bf}.weapon-hud b{font-size:15px;color:#68efff;letter-spacing:.12em}.pickup{font-size:10px;letter-spacing:.2em;color:#ffcc69;text-shadow:0 0 12px #ff9e36}.award{color:#6bf0ff!important;letter-spacing:.13em;font-size:11px}.touch-controls button{touch-action:none;user-select:none}
-@media(max-width:700px){.champ-stats{gap:16px}.champ-stats b{font-size:22px}.craft-select{grid-template-columns:1fr}.craft-select span{grid-column:1}.touch-controls{display:flex;flex-wrap:wrap;gap:5px}.touch-controls button{min-width:42px}}
+.craft-select {
+    display: grid;
+    grid-template-columns: 110px minmax(180px, 1fr);
+    gap: 8px 14px;
+    align-items: center;
+    margin: 18px 0;
+    color: #8faec9;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+}
+.craft-select select {
+    background: #0b1b30;
+    border: 1px solid #31506a;
+    color: #d8f7ff;
+    padding: 12px;
+    font: inherit;
+    letter-spacing: 0.08em;
+}
+.craft-select span {
+    grid-column: 2;
+    color: #6be8f2;
+    font-size: 9px;
+}
+.champ-stats {
+    display: flex;
+    gap: 34px;
+    margin: 22px 0;
+}
+.champ-stats div {
+    display: grid;
+    gap: 4px;
+}
+.champ-stats b {
+    font-size: 30px;
+    color: #66efff;
+}
+.champ-stats span,
+.history span {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: #86a5bd;
+}
+.history {
+    max-width: 540px;
+    max-height: 190px;
+    overflow: auto;
+    margin: 12px 0 22px;
+    border-top: 1px solid #24425c;
+}
+.history p {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #1c354d;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+}
+.hullbar {
+    width: 110px;
+    height: 4px;
+    background: #24374b;
+    margin-top: 12px;
+}
+.hullbar i {
+    display: block;
+    height: 100%;
+    background: #5ce8ef;
+    transition: width 0.12s;
+}
+.hud-left small {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: #7292ac;
+}
+.weapon-hud {
+    display: grid;
+    gap: 3px;
+    margin-top: 12px;
+    text-align: right;
+}
+.weapon-hud span,
+.weapon-hud small {
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    color: #82a4bf;
+}
+.weapon-hud b {
+    font-size: 15px;
+    color: #68efff;
+    letter-spacing: 0.12em;
+}
+.pickup {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #ffcc69;
+    text-shadow: 0 0 12px #ff9e36;
+}
+.award {
+    color: #6bf0ff !important;
+    letter-spacing: 0.13em;
+    font-size: 11px;
+}
+.touch-controls button {
+    touch-action: none;
+    user-select: none;
+}
+@media (max-width: 700px) {
+    .champ-stats {
+        gap: 16px;
+    }
+    .champ-stats b {
+        font-size: 22px;
+    }
+    .craft-select {
+        grid-template-columns: 1fr;
+    }
+    .craft-select span {
+        grid-column: 1;
+    }
+    .touch-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .touch-controls button {
+        min-width: 42px;
+    }
+}
 
 /* Camera / replay diagnostics and refined mobile HUD. */
-.perf{position:absolute;z-index:9;top:12px;left:50%;transform:translateX(-50%);padding:7px 11px;background:#04101ddd;border:1px solid #6befff66;color:#83f5ff;font:10px "Share Tech Mono";letter-spacing:.12em;white-space:nowrap;pointer-events:none}
-@media(max-width:700px){.perf{top:8px;font-size:8px}.hud-left small{font-size:7px}.weapon-hud{margin-top:7px}}
+.perf {
+    position: absolute;
+    z-index: 9;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 11px;
+    background: #04101ddd;
+    border: 1px solid #6befff66;
+    color: #83f5ff;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    pointer-events: none;
+}
+@media (max-width: 700px) {
+    .perf {
+        top: 8px;
+        font-size: 8px;
+    }
+    .hud-left small {
+        font-size: 7px;
+    }
+    .weapon-hud {
+        margin-top: 7px;
+    }
+}
 
 /* Release pass: race format and per-circuit record clarity. */
-.mode-select{display:grid;grid-template-columns:110px minmax(180px,1fr);gap:7px 14px;align-items:center;margin:0 0 16px;color:#8faec9;font:10px "Share Tech Mono";letter-spacing:.16em}
-.mode-select select{background:#0b1b30;border:1px solid #31506a;color:#d8f7ff;padding:11px;font:inherit;letter-spacing:.08em;min-width:0}
-.mode-select small{grid-column:2;color:#70dce9;font-size:9px;letter-spacing:.05em}
-.track-record{margin-top:10px;color:#73eaf5;font:10px "Share Tech Mono";letter-spacing:.14em}
-#champ-continue{margin-top:10px}
-@media(max-width:700px){.mode-select{grid-template-columns:1fr}.mode-select small{grid-column:1}#garage{max-height:78vh;overflow:auto;padding-right:5px}}
-@media(max-width:700px){.touch-controls{display:none}.racing .touch-controls{display:flex}}
+.mode-select {
+    display: grid;
+    grid-template-columns: 110px minmax(180px, 1fr);
+    gap: 7px 14px;
+    align-items: center;
+    margin: 0 0 16px;
+    color: #8faec9;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.16em;
+}
+.mode-select select {
+    background: #0b1b30;
+    border: 1px solid #31506a;
+    color: #d8f7ff;
+    padding: 11px;
+    font: inherit;
+    letter-spacing: 0.08em;
+    min-width: 0;
+}
+.mode-select small {
+    grid-column: 2;
+    color: #70dce9;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+}
+.track-record {
+    margin-top: 10px;
+    color: #73eaf5;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.14em;
+}
+#champ-continue {
+    margin-top: 10px;
+}
+@media (max-width: 700px) {
+    .mode-select {
+        grid-template-columns: 1fr;
+    }
+    .mode-select small {
+        grid-column: 1;
+    }
+    #garage {
+        max-height: 78vh;
+        overflow: auto;
+        padding-right: 5px;
+    }
+}
+@media (max-width: 700px) {
+    .touch-controls {
+        display: none;
+    }
+    .racing .touch-controls {
+        display: flex;
+    }
+}
 
 /* Final interaction polish and accessible keyboard focus. */
-button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-button:disabled{opacity:.38;cursor:not-allowed}
-.mode-teaser{margin:-22px 0 22px;color:#6eeaf5;font:10px "Share Tech Mono";letter-spacing:.18em}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+button:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
+button:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+.mode-teaser {
+    margin: -22px 0 22px;
+    color: #6eeaf5;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.18em;
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
 
 /* Local High Scores and shared Hall of Fame. */
-.pilot-name-label,.finish-name-label{display:block;margin:0 0 7px;color:#8faec9;font:10px "Share Tech Mono";letter-spacing:.16em}
-.pilot-name{display:block;width:min(250px,100%);box-sizing:border-box;margin:0 0 18px;padding:10px 12px;background:#07182aee;border:1px solid #3c718c;color:#e8fbff;font:600 14px "Share Tech Mono";letter-spacing:.12em;text-transform:uppercase;outline:none}
-.pilot-name:focus{border-color:var(--cyan);box-shadow:0 0 15px #26dfff30}
-.hero-actions{flex-wrap:wrap;max-width:720px}
-#scores,#hof{top:13%;width:min(680px,84vw);max-height:80vh;overflow:auto;padding-right:8px}
-#scores h2,#hof h2{font-size:clamp(42px,6vw,70px);margin-bottom:24px}
-.score-filters{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 14px}
-.score-filters label{display:grid;gap:6px;color:#8faec9;font:10px "Share Tech Mono";letter-spacing:.15em}
-.score-filters select{min-width:190px;background:#0b1b30;border:1px solid #31506a;color:#d8f7ff;padding:10px;font:11px "Share Tech Mono";letter-spacing:.08em}
-.leaderboard{max-width:640px;max-height:44vh;overflow:auto;border-top:1px solid #31506a;border-bottom:1px solid #31506a;margin:10px 0 18px}
-.leaderboard-row{display:grid;grid-template-columns:42px minmax(90px,1fr) minmax(110px,1fr) 95px;gap:10px;align-items:center;padding:11px 8px;border-bottom:1px solid #173047;font:11px "Share Tech Mono";letter-spacing:.06em}
-.leaderboard-row:last-child{border-bottom:0}
-.leaderboard-row .rank{color:var(--cyan)}
-.leaderboard-row .pilot{color:#e4f6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.leaderboard-row .track{color:#86a5bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.leaderboard-row .score{text-align:right;color:#76f5d2}
-.empty-board,.leaderboard-status{color:#87a9bf;font:10px "Share Tech Mono";letter-spacing:.1em;line-height:1.6}
-#hof-refresh,#hof-back,#scores-back{margin-right:8px}
-.finish-name-label{margin-top:12px;text-align:left}
-.modal-card{max-height:88vh;overflow:auto}
-.modal-card .pilot-name{width:100%;margin-bottom:8px}
-.modal-card .leaderboard-status{min-height:16px;margin:6px 0 10px}
-@media(max-width:700px){
- #scores,#hof{top:11%;left:6vw;width:88vw;max-height:82vh}
- .score-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- .score-filters select{min-width:0;width:100%;box-sizing:border-box}
- .leaderboard-row{grid-template-columns:30px minmax(72px,1fr) minmax(70px,1fr) 75px;gap:6px;padding:10px 4px;font-size:9px}
- .hero-actions{gap:8px}
- .hero-actions button{flex:1 1 42%}
- .pilot-name{max-width:100%}
+.pilot-name-label,
+.finish-name-label {
+    display: block;
+    margin: 0 0 7px;
+    color: #8faec9;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.16em;
+}
+.pilot-name {
+    display: block;
+    width: min(250px, 100%);
+    box-sizing: border-box;
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    background: #07182aee;
+    border: 1px solid #3c718c;
+    color: #e8fbff;
+    font: 600 14px "Share Tech Mono";
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    outline: none;
+}
+.pilot-name:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 15px #26dfff30;
+}
+.hero-actions {
+    flex-wrap: wrap;
+    max-width: 720px;
+}
+#scores,
+#hof {
+    top: 13%;
+    width: min(680px, 84vw);
+    max-height: 80vh;
+    overflow: auto;
+    padding-right: 8px;
+}
+#scores h2,
+#hof h2 {
+    font-size: clamp(42px, 6vw, 70px);
+    margin-bottom: 24px;
+}
+.score-filters {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+}
+.score-filters label {
+    display: grid;
+    gap: 6px;
+    color: #8faec9;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.15em;
+}
+.score-filters select {
+    min-width: 190px;
+    background: #0b1b30;
+    border: 1px solid #31506a;
+    color: #d8f7ff;
+    padding: 10px;
+    font: 11px "Share Tech Mono";
+    letter-spacing: 0.08em;
+}
+.leaderboard {
+    max-width: 640px;
+    max-height: 44vh;
+    overflow: auto;
+    border-top: 1px solid #31506a;
+    border-bottom: 1px solid #31506a;
+    margin: 10px 0 18px;
+}
+.leaderboard-row {
+    display: grid;
+    grid-template-columns: 42px minmax(90px, 1fr) minmax(110px, 1fr) 95px;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 8px;
+    border-bottom: 1px solid #173047;
+    font: 11px "Share Tech Mono";
+    letter-spacing: 0.06em;
+}
+.leaderboard-row:last-child {
+    border-bottom: 0;
+}
+.leaderboard-row .rank {
+    color: var(--cyan);
+}
+.leaderboard-row .pilot {
+    color: #e4f6ff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.leaderboard-row .track {
+    color: #86a5bd;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.leaderboard-row .score {
+    text-align: right;
+    color: #76f5d2;
+}
+.empty-board,
+.leaderboard-status {
+    color: #87a9bf;
+    font: 10px "Share Tech Mono";
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+}
+#hof-refresh,
+#hof-back,
+#scores-back {
+    margin-right: 8px;
+}
+.finish-name-label {
+    margin-top: 12px;
+    text-align: left;
+}
+.modal-card {
+    max-height: 88vh;
+    overflow: auto;
+}
+.modal-card .pilot-name {
+    width: 100%;
+    margin-bottom: 8px;
+}
+.modal-card .leaderboard-status {
+    min-height: 16px;
+    margin: 6px 0 10px;
+}
+@media (max-width: 700px) {
+    #scores,
+    #hof {
+        top: 11%;
+        left: 6vw;
+        width: 88vw;
+        max-height: 82vh;
+    }
+    .score-filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .score-filters select {
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .leaderboard-row {
+        grid-template-columns: 30px minmax(72px, 1fr) minmax(70px, 1fr) 75px;
+        gap: 6px;
+        padding: 10px 4px;
+        font-size: 9px;
+    }
+    .hero-actions {
+        gap: 8px;
+    }
+    .hero-actions button {
+        flex: 1 1 42%;
+    }
+    .pilot-name {
+        max-width: 100%;
+    }
 }
 
 /* Analogue mobile steering pad; action buttons remain independently multi-touchable. */
-.touch-controls{align-items:flex-end;gap:8px}.touch-steering{width:112px;height:112px;border:1px solid #7be9ff88;border-radius:50%;background:radial-gradient(circle,#0e2b43d9 0 38%,#07182caa 40%);position:relative;pointer-events:auto;touch-action:none;display:grid;place-items:center;box-shadow:0 0 22px #20c8ef22}.touch-steering:before{content:"";position:absolute;inset:50% 12px auto;height:1px;background:#7be9ff44}.touch-steering i{display:block;width:38px;height:38px;border-radius:50%;border:1px solid #83f5ff;background:#1c6077bb;box-shadow:0 0 16px #26dfff55;transition:transform .025s linear}.touch-controls button{min-width:54px;min-height:48px}.touch-steering:after{content:"STEER";position:absolute;bottom:12px;font:9px "Share Tech Mono";letter-spacing:.16em;color:#9deefa}
-@media(max-width:700px){.touch-controls{justify-content:space-between;flex-wrap:nowrap;gap:5px;padding:0 12px}.touch-controls button{min-width:43px;padding:0 5px;font-size:9px}.touch-steering{width:98px;height:98px;flex:0 0 98px}}
+.touch-controls {
+    align-items: flex-end;
+    gap: 8px;
+}
+.touch-steering {
+    width: 112px;
+    height: 112px;
+    border: 1px solid #7be9ff88;
+    border-radius: 50%;
+    background: radial-gradient(circle, #0e2b43d9 0 38%, #07182caa 40%);
+    position: relative;
+    pointer-events: auto;
+    touch-action: none;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 22px #20c8ef22;
+}
+.touch-steering:before {
+    content: "";
+    position: absolute;
+    inset: 50% 12px auto;
+    height: 1px;
+    background: #7be9ff44;
+}
+.touch-steering i {
+    display: block;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #83f5ff;
+    background: #1c6077bb;
+    box-shadow: 0 0 16px #26dfff55;
+    transition: transform 0.025s linear;
+}
+.touch-controls button {
+    min-width: 54px;
+    min-height: 48px;
+}
+.touch-steering:after {
+    content: "STEER";
+    position: absolute;
+    bottom: 12px;
+    font: 9px "Share Tech Mono";
+    letter-spacing: 0.16em;
+    color: #9deefa;
+}
+@media (max-width: 700px) {
+    .touch-controls {
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 5px;
+        padding: 0 12px;
+    }
+    .touch-controls button {
+        min-width: 43px;
+        padding: 0 5px;
+        font-size: 9px;
+    }
+    .touch-steering {
+        width: 98px;
+        height: 98px;
+        flex: 0 0 98px;
+    }
+}
 
-.boostbar{height:2px;background:#ffffff1c;margin:-2px 0 8px}.boostbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb14a,#fff07a);box-shadow:0 0 10px #ff9e36;transition:width .08s}
+.boostbar {
+    height: 2px;
+    background: #ffffff1c;
+    margin: -2px 0 8px;
+}
+.boostbar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #ffb14a, #fff07a);
+    box-shadow: 0 0 10px #ff9e36;
+    transition: width 0.08s;
+}

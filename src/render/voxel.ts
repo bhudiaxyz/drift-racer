@@ -286,10 +286,10 @@ export function geo(boxes: Box[], cx = 6, cz = 6): Geo {
 }
 
 /** Terrain / chunk variant: same macro+micro mesher, with a configurable world size per macro voxel. */
-export function geoScaled(boxes: Box[], cx:number, cz:number, macroSize:number):Geo {
-    const {solid,glow}=voxelFaces(boxes);
-    const make=(f:FaceSet)=>faceGeometry(f,macroSize).translate(-cx*macroSize,0,-cz*macroSize);
-    return {solid:make(solid),glow:glow.pos.length?make(glow):undefined};
+export function geoScaled(boxes: Box[], cx: number, cz: number, macroSize: number): Geo {
+    const { solid, glow } = voxelFaces(boxes);
+    const make = (f: FaceSet) => faceGeometry(f, macroSize).translate(-cx * macroSize, 0, -cz * macroSize);
+    return { solid: make(solid), glow: glow.pos.length ? make(glow) : undefined };
 }
 
 /** Square layers shrinking by one voxel each side: a hipped roof, a cone, a canopy. */
