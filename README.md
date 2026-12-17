@@ -1,6 +1,6 @@
 # Drift Racer
 
-A browser-based variant of the classic Wipeout: defy gravity, master the drift, conquer the circuit. It is a homage to the classic games of the 16-bit era, however, with its own voxel-based worlds, people and art.
+Drift Racer is a browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit. Paying homage to the iconic arcade racing games of the 1990s, it combines high-speed anti-gravity competition with its own procedurally generated voxel worlds, original hovercraft and distinctive retro-inspired artwork. A nostalgic racing experience reinvented for the modern web.
 
 ## Play
 

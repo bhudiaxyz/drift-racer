@@ -1,7 +1,7 @@
 {
     "name": "Drift Racer",
     "short_name": "Drift Racer",
-    "description": "A browser-based variant of the classic Wipeout: defy gravity, master the drift, conquer the circuit.",
+    "description": "A browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit.",
     "start_url": "./",
     "scope": "./",
     "display": "fullscreen",
