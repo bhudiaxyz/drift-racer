@@ -69,3 +69,9 @@ button:disabled{opacity:.38;cursor:not-allowed}
  .hero-actions button{flex:1 1 42%}
  .pilot-name{max-width:100%}
 }
+
+/* Analogue mobile steering pad; action buttons remain independently multi-touchable. */
+.touch-controls{align-items:flex-end;gap:8px}.touch-steering{width:112px;height:112px;border:1px solid #7be9ff88;border-radius:50%;background:radial-gradient(circle,#0e2b43d9 0 38%,#07182caa 40%);position:relative;pointer-events:auto;touch-action:none;display:grid;place-items:center;box-shadow:0 0 22px #20c8ef22}.touch-steering:before{content:"";position:absolute;inset:50% 12px auto;height:1px;background:#7be9ff44}.touch-steering i{display:block;width:38px;height:38px;border-radius:50%;border:1px solid #83f5ff;background:#1c6077bb;box-shadow:0 0 16px #26dfff55;transition:transform .025s linear}.touch-controls button{min-width:54px;min-height:48px}.touch-steering:after{content:"STEER";position:absolute;bottom:12px;font:9px "Share Tech Mono";letter-spacing:.16em;color:#9deefa}
+@media(max-width:700px){.touch-controls{justify-content:space-between;flex-wrap:nowrap;gap:5px;padding:0 12px}.touch-controls button{min-width:43px;padding:0 5px;font-size:9px}.touch-steering{width:98px;height:98px;flex:0 0 98px}}
+
+.boostbar{height:2px;background:#ffffff1c;margin:-2px 0 8px}.boostbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb14a,#fff07a);box-shadow:0 0 10px #ff9e36;transition:width .08s}

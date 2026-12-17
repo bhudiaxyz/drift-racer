@@ -33,14 +33,18 @@ export class RaceView {
     private impactFx: { mesh:THREE.Mesh; age:number; life:number }[] = [];
     private frameTimes:number[] = [];
     private lastQualityCheck=0;
+    private resizeObserver:ResizeObserver|null=null;
+    private readonly maxPixelRatio=Math.min(devicePixelRatio,1.5);
+    private readonly minPixelRatio=Math.min(.75,this.maxPixelRatio);
 
     constructor(canvas: HTMLCanvasElement, track: TrackDefinition, craft: CraftDefinition) {
         this.track = track;
         setVoxelDetail(2);
         this.curve = new THREE.CatmullRomCurve3(track.points.map(p=>new THREE.Vector3(p.x,p.y,p.z)),true,"catmullrom",.45);
-        this.renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
-        this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
-        this.renderer.shadowMap.enabled = true;
+        const compact=matchMedia("(max-width: 800px), (pointer: coarse)").matches;
+        this.renderer = new THREE.WebGLRenderer({canvas,antialias:!compact,alpha:false,powerPreference:"high-performance"});
+        this.renderer.setPixelRatio(this.maxPixelRatio);
+        this.renderer.shadowMap.enabled = !compact;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.25;
@@ -66,6 +70,7 @@ export class RaceView {
         const fill=new THREE.PointLight(0x9a38ff,70,240); fill.position.set(0,28,-80); this.scene.add(fill);
         this.resize();
         window.addEventListener("resize",this.resize);
+        if(typeof ResizeObserver!=="undefined"){this.resizeObserver=new ResizeObserver(this.resize);this.resizeObserver.observe(canvas);}
     }
 
     private resize=()=>{ const w=this.renderer.domElement.clientWidth,h=this.renderer.domElement.clientHeight; if(!w||!h)return; this.camera.aspect=w/h; this.camera.updateProjectionMatrix(); this.renderer.setSize(w,h,false); };
@@ -292,8 +297,8 @@ export class RaceView {
         if(this.elapsed-this.lastQualityCheck>2){
             const avg=this.frameTimes.reduce((a,b)=>a+b,0)/Math.max(1,this.frameTimes.length);
             const current=this.renderer.getPixelRatio();
-            if(avg>.024&&current>1)this.renderer.setPixelRatio(Math.max(1,current-.25));
-            else if(avg<.017&&current<Math.min(devicePixelRatio,1.75))this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.75,current+.125));
+            if(avg>.024&&current>this.minPixelRatio)this.renderer.setPixelRatio(Math.max(this.minPixelRatio,current-.2));
+            else if(avg<.017&&current<this.maxPixelRatio)this.renderer.setPixelRatio(Math.min(this.maxPixelRatio,current+.1));
             this.lastQualityCheck=this.elapsed;
         }
         this.renderer.render(this.scene,this.camera);
@@ -308,5 +313,5 @@ export class RaceView {
         for(const [id,mesh] of this.projectileMeshes)if(!live.has(id)){this.spawnImpact(mesh.position,0xffa45c);this.scene.remove(mesh);mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();this.projectileMeshes.delete(id);}
         for(const shot of projectiles){let mesh=this.projectileMeshes.get(shot.id);if(!mesh){const colour=shot.type==="rocket"?0xff6a38:shot.type==="mine"?0xffb34f:0x58efff;mesh=new THREE.Mesh(new THREE.BoxGeometry(.45,.35,1.1),new THREE.MeshBasicMaterial({color:colour}));this.scene.add(mesh);this.projectileMeshes.set(shot.id,mesh);}const u=((shot.progress%100)+100)%100/100,pt=this.pointAt(u),tan=this.tangentAt(u),right=this.rightAt(u);mesh.position.copy(pt).addScaledVector(right,shot.lateral);mesh.position.y+=1.3;mesh.rotation.y=Math.atan2(tan.x,tan.z);}
     }
-    dispose(){ window.removeEventListener("resize",this.resize); this.terrain.dispose();this.impactFx.forEach(f=>{f.mesh.geometry.dispose();(f.mesh.material as THREE.Material).dispose();});this.impactFx=[];this.scene.remove(this.exhaustTrail);this.exhaustTrail.geometry.dispose();(this.exhaustTrail.material as THREE.Material).dispose(); for(const mesh of this.projectileMeshes.values()){this.scene.remove(mesh);mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();}this.projectileMeshes.clear();this.scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.InstancedMesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)m.dispose();}});this.renderer.dispose(); }
+    dispose(){ window.removeEventListener("resize",this.resize);this.resizeObserver?.disconnect();this.resizeObserver=null; this.terrain.dispose();this.impactFx.forEach(f=>{f.mesh.geometry.dispose();(f.mesh.material as THREE.Material).dispose();});this.impactFx=[];this.scene.remove(this.exhaustTrail);this.exhaustTrail.geometry.dispose();(this.exhaustTrail.material as THREE.Material).dispose(); for(const mesh of this.projectileMeshes.values()){this.scene.remove(mesh);mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();}this.projectileMeshes.clear();this.scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.InstancedMesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)m.dispose();}});this.renderer.dispose(); }
 }

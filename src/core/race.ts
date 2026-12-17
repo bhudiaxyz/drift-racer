@@ -1,6 +1,8 @@
 /** Deterministic, renderer-independent anti-gravity racing simulation. */
 import { clamp, lerp, rng } from "../lib/math";
 import { trackProfile } from "./track-engineering";
+import { controlledDriftCharge } from "./physics";
+import { rivalPace } from "./ai/difficulty";
 
 export interface TrackPoint { x:number; y:number; z:number }
 export interface TrackDefinition { name:string; world:string; seed:number; points:TrackPoint[]; laps:number; width:number; biome:"city"|"ice"|"volcanic"; loop?:[number,number]; corkscrew?:[number,number]; jump?:[number,number]; }
@@ -28,9 +30,9 @@ function fire(s:RaceState,p:Racer){if(!s.fireInput||p.weaponCooldown>0||!p.weapo
 function updateRacer(r:Racer,dt:number,speedTarget:number){const craft=CRAFT.find(c=>c.id===r.craftId)??CRAFT[0];r.weaponCooldown=Math.max(0,r.weaponCooldown-dt);r.stun=Math.max(0,r.stun-dt);r.shield=Math.min(100*craft.shield,r.shield+dt*.8);r.speed=lerp(r.speed,r.stun>0?0:speedTarget,dt*(r.speed<speedTarget?2.2*craft.acceleration:3.1));}
 export function updateRace(s:RaceState,dt:number){
  if(s.paused||s.status==="finished")return;
- dt=clamp(dt,0,.04);s.time+=dt;s.pickupFlash=Math.max(0,s.pickupFlash-dt);
- if(s.countdown>0){s.countdown=Math.max(0,s.countdown-dt);return;}
- s.status="racing";const p=s.player,c=s.craft;
+ dt=clamp(dt,0,.04);s.pickupFlash=Math.max(0,s.pickupFlash-dt);
+ if(s.countdown>0){const wait=s.countdown;s.countdown=Math.max(0,wait-dt);if(wait>=dt)return;dt-=wait;}
+ s.time+=dt; s.status="racing";const p=s.player,c=s.craft;
  const requestedSpeed=Math.max(0,s.throttle*112*c.topSpeed-s.brake*68);
  updateRacer(p,dt,requestedSpeed);
  const profile=trackProfile(s.track,((p.progress%LAP_LENGTH)+LAP_LENGTH)%LAP_LENGTH/LAP_LENGTH);
@@ -54,7 +56,9 @@ export function updateRace(s:RaceState,dt:number){
  }
  // A little speed is traded for aggressive sideways slip; craft-specific grip changes the trade-off.
  p.speed=Math.max(0,p.speed-dt*Math.abs(p.lateralVelocity)*p.drift*.055);
- p.boost=s.throttle>.88&&p.drift>.58?Math.min(1,p.boost+dt*.27):Math.max(0,p.boost-dt*.34);
+ const lateralSlip=Math.abs(p.lateralVelocity);
+ const driftCharge=controlledDriftCharge(s.throttle,p.speed,lateralSlip,s.steer,s.airbrake);
+ p.boost=driftCharge>0?Math.min(1,p.boost+dt*driftCharge):Math.max(0,p.boost-dt*.3);
  if(s.boostInput&&p.boost>.18){p.speed=Math.min(132*c.topSpeed,p.speed+dt*(27+12*p.boost));p.boost=Math.max(0,p.boost-dt*.52);}
  p.airborne=Math.max(0,p.airborne-dt);
  p.progress+=p.speed*dt*.045;
@@ -62,9 +66,9 @@ export function updateRace(s:RaceState,dt:number){
  if(pickup>s.pickupIndex&&Math.abs(p.lateral)<s.track.width*.4){p.weapon=p.weapon??(["pulse","rocket","shield","mine"] as WeaponType[])[(pickup+s.weaponCycle)%4];s.pickupIndex=pickup;s.pickupFlash=.9;}
  fire(s,p);
  p.lap=Math.floor(p.progress/LAP_LENGTH);
- if(p.lap>0&&s.lapTimes.length<p.lap){const lapTime=s.time-s.lastLap;if(s.lastLap>0){s.lapTimes.push(lapTime);s.bestLap=s.bestLap?Math.min(s.bestLap,lapTime):lapTime;}s.lastLap=s.time;}
+ if(p.lap>0&&s.lapTimes.length<p.lap){const lapTime=s.time-s.lastLap;s.lapTimes.push(lapTime);s.bestLap=s.bestLap?Math.min(s.bestLap,lapTime):lapTime;s.lastLap=s.time;}
  if(p.lap>=s.track.laps){p.finished=true;p.finishTime=s.time;s.status="finished";}
- for(const r of s.rivals){if(r.finished)continue;const skill=.86+(r.id%3)*.055,catchUp=r.progress<p.progress&&p.progress-r.progress<16?.08:0;updateRacer(r,dt,96*skill*(1+catchUp));r.progress+=r.speed*dt*.045;
+ for(const r of s.rivals){if(r.finished)continue;const skill=.99+(r.id%3)*.035, gap=p.progress-r.progress;const rivalCraft=CRAFT.find(x=>x.id===r.craftId)??CRAFT[0];updateRacer(r,dt,112*rivalCraft.topSpeed*rivalPace(skill,gap));r.progress+=r.speed*dt*.045;
    // Each pilot owns a preferred racing line, then shifts lanes to avoid the player and nearby traffic.
    let lane=Math.sin(s.time*.32+r.id*2.4)*s.track.width*.25;
    if(Math.abs(r.progress-p.progress)<3&&Math.abs(r.lateral-p.lateral)<3.4)lane+=Math.sign(r.lateral-p.lateral|| (r.id%2?1:-1))*s.track.width*.22;
