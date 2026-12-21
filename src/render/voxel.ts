@@ -38,6 +38,17 @@ export function setVoxelDetail(sub: number) {
  * texels and the decor's offsets use the same grid): 4 on capable tiers, 2 on old devices
  * (render/tier.ts). Set once at boot, before any terrain is meshed.
  */
+/** Runs `fn` with micro-voxel detail `sub`, restoring the previous detail after: large flat pieces (the road) mesh at 1. */
+export function withDetail<T>(sub: number, fn: () => T): T {
+    const was = SUB;
+    SUB = sub;
+    try {
+        return fn();
+    } finally {
+        SUB = was;
+    }
+}
+
 export let MICRO = 4;
 /** Selects the terrain micro-voxel density before terrain geometry is built. */
 export function setTerrainDetail(micro: number) {

@@ -1,21 +1,160 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" style="background: #05070f">
     <head>
-        <meta charset="UTF-8" />
+        <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#070d1b" />
-        <meta name="description" content="A browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit." />
+        <meta
+            name="description"
+            content="A browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit."
+        />
         <title>Drift Racer</title>
-        <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+        <meta name="theme-color" content="#05070f" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Drift Racer" />
+        <meta
+            property="og:description"
+            content="A browser-based reimagining of the classic Wipeout: defy gravity, master the drift, conquer the circuit."
+        />
+        <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap"
             rel="stylesheet"
         />
+        <!-- Before styles.css arrives (it loads with the JS): the night sky, the emblem, no dialogs. -->
+        <style>
+            body {
+                margin: 0;
+                color: #e8f6ff;
+                font-family: system-ui, sans-serif;
+                text-align: center;
+                background: linear-gradient(#05070f, #0b1730 60%, #1a2a55);
+                min-height: 100vh;
+            }
+            #pause,
+            #sheet,
+            #touch,
+            .ls-menu {
+                display: none;
+            }
+            .ls-emblem svg {
+                width: 180px;
+                height: 180px;
+            }
+        </style>
     </head>
     <body>
         <div id="app"></div>
+
+        <div id="hud" hidden>
+            <div class="h-top">
+                <div id="h-posbox" class="h-posbox" aria-label="Race position">
+                    <b id="h-pos">1</b><sup id="h-pos-sfx">st</sup><span id="h-of">/ 6</span>
+                </div>
+                <div class="h-lapbox">
+                    <div id="h-name" class="h-name"></div>
+                    <div class="h-row"><span class="h-label">Lap</span><b id="h-lap">1 / 3</b></div>
+                    <div class="h-row"><span class="h-label">Time</span><b id="h-time">00:00.000</b></div>
+                    <div class="h-row"><span class="h-label">Best</span><b id="h-best">--:--.---</b></div>
+                </div>
+                <div class="h-spacer"></div>
+                <canvas id="h-map" aria-label="Circuit map"></canvas>
+                <button id="t-pause" aria-label="Pause">❚❚</button>
+            </div>
+            <div id="h-msg" role="status" aria-live="polite"></div>
+            <div id="h-count" aria-hidden="true"></div>
+            <div id="h-rev" aria-hidden="true">
+                <span class="h-rev-bar"><span id="h-rev-fill"></span><i class="win"></i></span>
+                <span id="h-rev-text"></span>
+            </div>
+            <div class="h-bottom">
+                <div class="h-gauges">
+                    <div id="h-shield-bar" class="h-gauge shield" aria-label="Shield"><span class="h-label">Shield</span><span class="h-track"><span id="h-shield"></span></span></div>
+                    <div id="h-hull-bar" class="h-gauge hull" aria-label="Hull"><span class="h-label">Hull</span><span class="h-track"><span id="h-hull"></span></span></div>
+                    <div id="h-boost-bar" class="h-gauge boost" aria-label="Boost charge"><span class="h-label">Boost</span><span class="h-track"><span id="h-boost"></span></span></div>
+                </div>
+                <div class="h-speedbox" aria-label="Speed">
+                    <b id="h-speed">0</b><small>km/h</small>
+                    <span class="h-track speedbar"><span id="h-speedbar"></span></span>
+                </div>
+                <div id="h-weapon" class="h-weapon" aria-label="Weapon">
+                    <span id="h-weapon-ico"></span>
+                    <small id="h-weapon-name">No weapon</small>
+                </div>
+            </div>
+            <aside id="coach" hidden aria-live="polite" aria-labelledby="coach-title">
+                <p id="coach-step"></p>
+                <h3 id="coach-title"></h3>
+                <p id="coach-text"></p>
+                <div id="coach-dots" aria-hidden="true"></div>
+                <nav>
+                    <button id="coach-next" type="button">Next</button>
+                    <button id="coach-end" type="button" class="quiet">End tutorial</button>
+                </nav>
+            </aside>
+        </div>
+
+        <div id="touch">
+            <div id="t-stick" aria-label="Steering stick: pull down to brake"></div>
+            <div id="t-btns">
+                <button type="button" data-act="fire" aria-label="Fire weapon">FIRE</button>
+                <button type="button" data-act="boost" aria-label="Boost">BOOST</button>
+                <button type="button" data-act="airbrake" aria-label="Airbrake: hold in a bend">AIR</button>
+                <button type="button" id="t-cam" aria-label="Change camera">CAM</button>
+            </div>
+        </div>
+
+        <div id="boot">
+            <div class="ls-bg" aria-hidden="true"><div class="ls-grid"></div><div class="ls-streaks"></div><div class="ls-scan"></div></div>
+            <div class="ls-frame">
+                <div class="ls-emblem" aria-hidden="true"></div>
+                <h1 class="ls-title"><span class="a">Drift</span><span class="b">Racer</span></h1>
+                <div class="ls-rule"></div>
+                <p class="ls-sub" role="status" aria-live="polite">Defy gravity, master the drift, conquer the circuit.</p>
+                <div class="ls-load">
+                    <span>Systems</span>
+                    <span class="ls-gauge"><span></span></span>
+                </div>
+                <p class="ls-tip">Loading&hellip;</p>
+                <p class="ls-best"></p>
+                <nav class="ls-menu" aria-label="Main menu"></nav>
+                <p class="ls-controls"></p>
+            </div>
+        </div>
+
+        <div id="pause" data-kind="pause">
+            <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+                <h2 id="pause-title">Paused</h2>
+                <p class="p-score"></p>
+                <ol class="p-laps" aria-label="Lap times"></ol>
+                <nav></nav>
+                <div class="controls">
+                    <h3>Controls</h3>
+                    <div class="bindings"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sheet">
+            <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+                <h2 id="sheet-title"></h2>
+                <div class="sheet-body"></div>
+                <nav class="sheet-actions"></nav>
+            </div>
+        </div>
+
+        <div id="intro" aria-live="polite">
+            <p id="intro-num"></p>
+            <h2 id="intro-name"></h2>
+            <p id="intro-facts"></p>
+        </div>
+
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

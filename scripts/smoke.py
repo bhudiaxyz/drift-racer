@@ -1,228 +1,136 @@
-"""
-smoke — Playwright browser smoke test against `npm run preview` (http://localhost:5042/drift-racer/).
+"""Browser smoke test: boots the production build, walks the menus, races, finishes, and checks for errors.
 
-Usage: python scripts/smoke.py [out_dir]   (needs `pip install playwright` + `playwright install chromium`)
+Run `npm run build && npm run preview` first (port 5042), then `python scripts/smoke.py [--size 800x600]
+[--tier very-low] [--shots DIR] [--chromium PATH]`.
 
-Checks, on desktop (1280 x 720), tablets (820 x 1180 and 1180 x 820, touch) and phones
-(412 x 860 and 860 x 412, touch):
-  - boot reaches the main menu with every item on screen, all one width, and no page or WebGL errors occur;
-  - the menu has the Daily world and a Difficulty item that cycles the modes;
-  - How to play opens with its carousel preview and pages; New game starts a run;
-  - casting Raise at the land under the start changes the terrain (world.version) and spends mana;
-  - the camera pans (keys on desktop, the joystick on touch);
-  - the view buttons sit on screen clear of the toolbar; holding tilt changes the angle and the
-    reset button brings it back;
-  - pause opens and resumes;
-  - the Tutorial: the coach card is on screen and clear of the HUD's controls; each step advances
-    by doing it with real clicks / taps (raise, flatten, overlay, bless, gather, fight), the
-    marker shows over the world, the step's button is highlighted, and Finish closes it.
-Screenshots of every step go to out_dir (default: shots/). Software GL is slow, so checks poll
-window.__game rather than sleeping fixed times. After mayhem-miner's smoke test.
+WebGL in headless Chromium needs software rendering (SwiftShader), which is slow: expect several minutes,
+and use a small viewport. Reduced motion is requested so the attract race stays off. Failed font requests
+(no network) are ignored; any other console error or page error fails the run.
 """
 
+import argparse
+import os
 import sys
-from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:5042/drift-racer/?tier=low"
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
-OUT.mkdir(exist_ok=True)
+ap = argparse.ArgumentParser()
+ap.add_argument("--url", default="http://localhost:5042/")
+ap.add_argument("--size", default="800x600")
+ap.add_argument("--tier", default="very-low")
+ap.add_argument("--shots", default="")
+ap.add_argument("--chromium", default=os.environ.get("CHROMIUM", ""))
+args = ap.parse_args()
+w, h = (int(v) for v in args.size.split("x"))
+
+problems: list[str] = []
 
 
-def run(p, name, viewport, touch):
-    browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader"])
-    ctx = browser.new_context(viewport=viewport, has_touch=touch, is_mobile=touch)
-    page = ctx.new_page()
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
-    # WebGL errors (a texture bound to the wrong sampler type, ...) only reach the console.
-    page.on("console", lambda m: "GL_INVALID" in m.text and errors.append(m.text))
-    page.goto(URL)
-    page.wait_for_selector("#boot.ready .menu-btn", timeout=120_000)
-    page.wait_for_timeout(800)
-    page.screenshot(path=OUT / f"{name}-menu.png")
-    # The menu may scroll (phones upright, short screens): every item must be reachable, fully on screen once scrolled to.
-    for b in page.query_selector_all(".ls-menu .menu-btn"):
-        b.scroll_into_view_if_needed()
-        box = b.bounding_box()
-        assert box and box["y"] >= 0 and box["y"] + box["height"] <= viewport["height"], f"{name}: menu item off screen"
-    page.eval_on_selector(".ls-menu", "m => m.scrollTo(0, 0)")
-    widths = {round(b.bounding_box()["width"]) for b in page.query_selector_all(".ls-menu .menu-btn")}
-    assert len(widths) == 1, f"{name}: menu items differ in width {widths}"
-
-    labels = page.locator(".ls-menu .menu-btn span").all_inner_texts()
-    assert "Daily world" in labels and "Difficulty" in labels and "Tutorials" in labels, f"{name}: menu items {labels}"
-    # Main menu rules: Options last, at most two columns, the best line between tagline and menu.
-    assert labels[-1] == "Options", f"{name}: Options is not the last menu item {labels}"
-    cols = page.eval_on_selector(".ls-menu", "m => getComputedStyle(m).gridTemplateColumns.split(' ').length")
-    assert cols <= 2, f"{name}: main menu has {cols} columns"
-    page.eval_on_selector(".ls-best", "e => (e.textContent = 'Worlds won: 3')")
-    sub, best, menu = (page.locator(s).bounding_box() for s in (".ls-sub", ".ls-best", ".ls-menu"))
-    assert best and menu and best["y"] + best["height"] <= menu["y"], f"{name}: best line not above the menu"
-    assert not sub or not page.locator(".ls-sub").is_visible() or best["y"] - (sub["y"] + sub["height"]) >= 12, f"{name}: no space between tagline and best line"
-    page.eval_on_selector(".ls-best", "e => (e.textContent = '')")
-    diff = lambda: page.locator(".ls-menu .menu-btn", has_text="Difficulty")
-    before = diff().inner_text()
-    diff().click()
-    assert diff().inner_text() != before, f"{name}: difficulty cycles"
-    diff().click()
-    diff().click()  # back to Chieftain
-    page.click(".ls-menu .menu-btn >> nth=0")  # New game: first run shows How to play
-    page.wait_for_selector("#sheet.open canvas[data-preview]", state="attached", timeout=10_000)
-    for _ in range(3):
-        page.click("#sheet .ht-next")
-    page.wait_for_timeout(600)
-    page.screenshot(path=OUT / f"{name}-howto.png")
-    page.click("#sheet .sheet-actions button")
-    page.wait_for_function("window.__game && window.__game.phase === 'play'", timeout=30_000)
-    page.wait_for_timeout(1500)
-
-    # Raise land at the screen centre (the camera starts over the tribe, inside its influence).
-    v0 = page.evaluate("window.__game.world.version")
-    m0 = page.evaluate("window.__game.tribes[0].mana")
-    if touch:
-        page.touchscreen.tap(viewport["width"] / 2, viewport["height"] / 2)
-    else:
-        page.mouse.click(viewport["width"] / 2, viewport["height"] / 2)
-    page.wait_for_function(f"window.__game.world.version > {v0}", timeout=30_000)
-    assert page.evaluate("window.__game.tribes[0].mana") < m0 + 5, f"{name}: raise spent no mana"
-    page.screenshot(path=OUT / f"{name}-play.png")
-
-    if touch:
-        page.wait_for_selector("#t-stick .joystick, #t-stick .nipple", state="attached", timeout=10_000)
-    else:
-        page.keyboard.down("KeyW")
-        page.wait_for_timeout(800)
-        page.keyboard.up("KeyW")
-
-    # View controls: on screen, clear of the toolbar; holding tilt changes the angle, reset restores it.
-    tb = page.locator("#toolbar").bounding_box()
-    for b in page.query_selector_all("#view-ctl button"):
-        box = b.bounding_box()
-        assert box and box["x"] >= 0 and box["y"] >= 0, f"{name}: view button off screen"
-        assert box["x"] + box["width"] <= viewport["width"] and box["y"] + box["height"] <= viewport["height"], f"{name}: view button off screen"
-        overlap = not (box["x"] + box["width"] <= tb["x"] or tb["x"] + tb["width"] <= box["x"] or box["y"] + box["height"] <= tb["y"] or tb["y"] + tb["height"] <= box["y"])
-        assert not overlap, f"{name}: view button overlaps the toolbar"
-    p0 = page.evaluate("window.__view.cam.pitch")
-    up = page.locator('#view-ctl [data-view="up"]').bounding_box()
-    page.mouse.move(up["x"] + up["width"] / 2, up["y"] + up["height"] / 2)
-    page.mouse.down()
-    page.wait_for_function(f"window.__view.cam.pitch > {p0} + 0.1", timeout=30_000)
-    page.mouse.up()
-    page.screenshot(path=OUT / f"{name}-tilted.png")
-    page.click('#view-ctl [data-view="reset"]')
-    page.wait_for_function(f"Math.abs(window.__view.cam.pitch - {p0}) < 0.01", timeout=30_000)
-
-    page.click("#t-pause")
-    page.wait_for_selector("#pause.open", timeout=10_000)
-    page.screenshot(path=OUT / f"{name}-pause.png")
-    page.click("#pause nav button >> nth=0")
-    page.wait_for_selector("#pause:not(.open)", state="attached", timeout=10_000)
-
-    tutorial(page, name, viewport, touch)
-
-    assert not errors, f"{name}: page errors: {errors}"
-    browser.close()
-    print(f"  {name}: ok")
-
-
-def overlaps(a, b):
-    return not (a["x"] + a["width"] <= b["x"] or b["x"] + b["width"] <= a["x"] or a["y"] + a["height"] <= b["y"] or b["y"] + b["height"] <= a["y"])
-
-
-def tutorial(page, name, viewport, touch):
-    page.click("#t-pause")
-    page.wait_for_selector("#pause.open", timeout=10_000)
-    page.locator("#pause nav button", has_text="Main menu").click()
-    page.locator(".ls-menu .menu-btn", has_text="Tutorials").click()
-    labels = page.locator(".ls-menu .menu-btn span").all_inner_texts()
-    assert labels == ["Basic", "Intermediate", "Advanced", "Back"], f"{name}: tutorials menu {labels}"
-    page.keyboard.press("Escape")  # back to the main menu, and in again
-    page.locator(".ls-menu .menu-btn", has_text="Tutorials").click()
-    page.locator(".ls-menu .menu-btn", has_text="Basic").click()
-    page.wait_for_function("window.__game && window.__game.phase === 'play'", timeout=30_000)
-    page.wait_for_selector("#coach:not([hidden])", timeout=10_000)
-    page.wait_for_timeout(1200)
-    step = lambda: page.text_content("#coach-step")
-    title = lambda: page.inner_text("#coach-title")
-    assert step().startswith("Step 1 of"), f"{name}: tutorial starts at step 1"
-
-    # The card: on screen, clear of the toolbar, view buttons, joystick, pause and tribe panel.
-    card = page.locator("#coach").bounding_box()
-    assert card["x"] >= 0 and card["y"] >= 0 and card["x"] + card["width"] <= viewport["width"] and card["y"] + card["height"] <= viewport["height"], f"{name}: coach off screen {card}"
-    for sel in ["#toolbar", "#view-ctl", "#t-pause", ".h-top"] + (["#t-stick"] if touch else []):
-        box = page.locator(sel).bounding_box()
-        assert box and not overlaps(card, box), f"{name}: coach overlaps {sel}"
-    cx, cy = viewport["width"] / 2, viewport["height"] / 2
-    assert not (card["x"] <= cx <= card["x"] + card["width"] and card["y"] <= cy <= card["y"] + card["height"]), f"{name}: coach covers the screen centre"
-    page.wait_for_selector("#coach-mark:not([hidden])", state="attached", timeout=10_000)
-    page.screenshot(path=OUT / f"{name}-tutorial-1.png")
-
-    def tap(x, y):
-        if touch:
-            page.touchscreen.tap(x, y)
-        else:
-            page.mouse.click(x, y)
-
-    def centre():
-        tap(viewport["width"] / 2, viewport["height"] / 2)
-
-    def wait_step(n):
-        page.wait_for_function(f"document.getElementById('coach-step').textContent.startsWith('Step {n} of')", timeout=40_000)
-
-    def press(sel):
-        page.locator(sel).click()
-
-    page.click("#coach-next")
-    wait_step(2)
-    assert page.locator("#view-ctl.coach-hl").count() == 1, f"{name}: view buttons highlighted"
-    page.click("#coach-next")
-    wait_step(3)
-    assert page.locator('[data-power="raise"].coach-hl').count() == 1, f"{name}: raise highlighted"
-    press('[data-power="raise"]')
-    for k in range(3):
-        v = page.evaluate("window.__game.world.version")
-        centre()
-        page.wait_for_function(f"window.__game.world.version > {v}", timeout=30_000)
-    wait_step(4)
-    page.evaluate("window.__game.tribes[0].mana = 400")
-    press('[data-power="flatten"]')
-    # Two different spots (a second Flatten on level ground does nothing).
-    for dx in (0, 1, -1, 2, -2):
-        if page.text_content("#coach-step").startswith("Step 5"):
-            break
-        tap(viewport["width"] / 2 + dx * 60, viewport["height"] / 2 + 40)
-        page.wait_for_timeout(500)
-    wait_step(5)
-    page.screenshot(path=OUT / f"{name}-tutorial-5.png")
-    press('[data-view="overlay"]')
-    wait_step(6)
-    press('[data-view="overlay"]')
-    press('[data-view="overlay"]')
-    press('[data-view="overlay"]')  # off again
-    page.click("#coach-next")  # skip "grow to 4 settlements": it takes minutes of play
-    wait_step(7)
-    page.evaluate("window.__game.tribes[0].mana = 400")
-    press('[data-power="blessing"]')
-    centre()
-    wait_step(8)
-    press('[data-behave="gather"]')
-    wait_step(9)
-    page.wait_for_selector("#coach-mark:not([hidden])", state="attached", timeout=20_000)  # points at the Dusk tribe
-    page.wait_for_timeout(1500)  # the camera's glide
-    page.screenshot(path=OUT / f"{name}-tutorial-9.png")
-    press('[data-behave="fight"]')
-    wait_step(10)
-    assert page.text_content("#coach-next") == "Finish", f"{name}: last step finishes"
-    page.click("#coach-next")
-    page.wait_for_selector("#coach", state="hidden", timeout=10_000)
+def check(ok: bool, what: str) -> None:
+    print(("ok   " if ok else "FAIL ") + what, flush=True)
+    if not ok:
+        problems.append(what)
 
 
 with sync_playwright() as p:
-    run(p, "desktop", {"width": 1280, "height": 720}, False)
-    run(p, "tablet", {"width": 820, "height": 1180}, True)
-    run(p, "tablet-landscape", {"width": 1180, "height": 820}, True)
-    run(p, "phone", {"width": 412, "height": 860}, True)
-    run(p, "landscape", {"width": 860, "height": 412}, True)
-print("smoke: all passed")
+    launch = dict(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"])
+    if args.chromium:
+        launch["executable_path"] = args.chromium
+    browser = p.chromium.launch(**launch)
+    ctx = browser.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+    page = ctx.new_page()
+    page.set_default_timeout(180000)
+
+    def on_console(m):
+        text = m.text
+        if m.type == "error" and "ERR_NAME_NOT_RESOLVED" not in text and "fonts." not in text:
+            problems.append("console error: " + text[:200])
+            print("console error:", text[:200], flush=True)
+
+    page.on("console", on_console)
+    page.on("pageerror", lambda e: (problems.append("page error: " + str(e)[:200]), print("page error:", str(e)[:200], flush=True)))
+
+    def shot(name: str) -> None:
+        if args.shots:
+            os.makedirs(args.shots, exist_ok=True)
+            page.screenshot(path=os.path.join(args.shots, name + ".png"))
+
+    def menu(label: str) -> None:
+        page.locator(f'.menu-btn:has-text("{label}")').first.click()
+
+    page.goto(f"{args.url}?tier={args.tier}", wait_until="load")
+    page.wait_for_selector("#boot.ready", timeout=180000)
+    check(True, "boots to the main menu")
+    check(page.locator(".ls-emblem svg").count() == 1, "the splash emblem is drawn")
+    check(page.locator(".ls-menu .menu-btn").count() >= 9, "the menu lists its items")
+    check(page.evaluate("document.querySelector('.ls-menu').lastElementChild.textContent.includes('Options')"), "Options is the last menu item")
+    shot("01-menu")
+
+    for label, title in [("How to play", "How to play"), ("Garage", "Garage"), ("High scores", "High scores"), ("Hall of fame", "Hall of fame"), ("Options", "Options")]:
+        menu(label)
+        page.wait_for_selector("#sheet.open")
+        check(title.lower() in page.inner_text("#sheet h2").lower(), f"{label} sheet opens")
+        shot("sheet-" + label.lower().replace(" ", "-"))
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#sheet:not(.open)", state="attached")
+
+    menu("Time trial")
+    page.wait_for_selector("#sheet.open")
+    check(page.locator("#sheet .circuits button").count() >= 5, "Time trial lists the hand-built circuits")
+    shot("sheet-circuits")
+    page.keyboard.press("Escape")
+
+    # A race: New game, past the first-run help, the countdown, a perfect rev start.
+    menu("New game")
+    if page.locator("#sheet.open").count():
+        page.locator("#sheet .sheet-actions button.primary").click()
+    page.wait_for_function("window.__race && window.__race.status === 'grid'")
+    check(page.is_visible("#hud"), "the HUD is shown in a race")
+    check(page.is_visible("#h-count"), "the countdown is shown")
+    shot("02-countdown")
+    page.evaluate("window.__race.countdown = 0.8")
+    page.keyboard.down("KeyW")
+    page.wait_for_function("window.__race.status === 'racing'", timeout=180000)
+    check(page.evaluate("window.__race.startResult") == "perfect", "thrust in the last second gives a perfect start")
+    page.wait_for_function("window.__race.player.speed > 50", timeout=180000)
+    check(True, "the craft accelerates")
+    shot("03-racing")
+    page.keyboard.down("KeyD")
+    page.wait_for_function("Math.abs(window.__race.player.lateral) > 0.5", timeout=180000)
+    page.keyboard.up("KeyD")
+    check(True, "steering moves the craft")
+    check(page.inner_text("#h-speed") != "0", "the speed readout updates")
+
+    # Finish the race: the end dialog, a score, and the way back.
+    page.evaluate("const r = window.__race; r.player.progress = 299.5; r.player.speed = 110; for (const x of r.rivals) x.progress = 200;")
+    page.wait_for_function("window.__race.status === 'finished'", timeout=180000)
+    page.wait_for_selector("#pause.open", timeout=180000)
+    page.keyboard.up("KeyW")
+    check("victory" in page.inner_text("#pause-title").lower(), "winning shows Victory")
+    check("1st" in page.inner_text("#pause .p-score").lower(), "the result line shows the finishing place")
+    shot("04-end")
+    page.wait_for_timeout(1500)
+    if page.locator("#sheet.open").count():
+        check(page.locator("#sheet input").count() == 1, "the score prompt asks for a name")
+        page.keyboard.press("Escape")
+    page.locator("#pause nav button:has-text('Main menu')").click()
+    page.wait_for_selector("#boot.ready")
+    check(page.evaluate("JSON.parse(localStorage.getItem('dr-save')).reached") >= 1, "the podium unlocked the next circuit")
+
+    # A tutorial course advances on actions.
+    menu("Tutorials")
+    page.locator('.menu-btn:has-text("Basics")').click()
+    page.wait_for_selector("#coach:not([hidden])")
+    check("welcome" in page.inner_text("#coach-title").lower(), "the tutorial opens its first step")
+    page.locator("#coach-next").click()
+    check("thrust" in page.inner_text("#coach-title").lower(), "Next moves to the thrust step")
+    shot("05-tutorial")
+
+    browser.close()
+
+if problems:
+    print(f"\n{len(problems)} problem(s):")
+    for x in problems:
+        print(" -", x)
+    sys.exit(1)
+print("\nsmoke test passed")

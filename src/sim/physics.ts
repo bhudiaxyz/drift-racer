@@ -1,5 +1,10 @@
-/** Small pure helpers for handling and boost tuning. */
+/**
+ * Physics — small pure helpers for handling and boost tuning.
+ *
+ * See also: sim/race.ts.
+ */
 import { clamp } from "../lib/math";
+/** Boost charge rate (per second) a controlled, throttle-on, steered slide earns; 0 when it is not a real drift. */
 export function controlledDriftCharge(
     throttle: number,
     speed: number,
