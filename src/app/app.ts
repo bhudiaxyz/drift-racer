@@ -102,7 +102,7 @@ const STEPS = [
 
 async function step(i: number) {
     $(".ls-gauge span").style.width = `${(i / STEPS.length) * 100}%`;
-    $(".ls-tip").textContent = i < STEPS.length ? `${STEPS[i]}…` : "Ready";
+    $(".ls-tip").textContent = i < STEPS.length ? `Step ${i} of ${STEPS.length}: ${STEPS[i]}…` : "Ready";
     // Two frames, so the gauge paints before the next heavy step; a hidden tab gets no frames.
     await new Promise((r) => (document.hidden ? setTimeout(r) : requestAnimationFrame(() => requestAnimationFrame(r))));
 }
