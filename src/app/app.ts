@@ -102,7 +102,7 @@ const STEPS = [
 
 async function step(i: number) {
     $(".ls-gauge span").style.width = `${(i / STEPS.length) * 100}%`;
-    $(".ls-tip").textContent = i < STEPS.length ? `Step ${i} of ${STEPS.length}: ${STEPS[i]}…` : "Ready";
+    $(".ls-tip").textContent = i < STEPS.length ? `${STEPS[i]}…` : "Ready";
     // Two frames, so the gauge paints before the next heavy step; a hidden tab gets no frames.
     await new Promise((r) => (document.hidden ? setTimeout(r) : requestAnimationFrame(() => requestAnimationFrame(r))));
 }
@@ -123,7 +123,6 @@ async function startup() {
         );
     tier = detected;
     document.documentElement.dataset.tier = tier;
-
     await step(1);
     settings = TIER_SETTINGS[tier];
     // Voxel detail for this device, before any model or terrain is meshed (their geometry is cached).
@@ -148,17 +147,13 @@ async function startup() {
         refocus: () => $("#pause nav button")?.focus({ preventScroll: true }),
     });
     setupInput(handlers);
-
     await step(2);
     newAttract();
     view.sync(attract, 0, "cinematic");
-
     await step(3);
     await view.warmup();
-
     await step(4);
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-    
     await step(STEPS.length);
     showMenu();
     wake();

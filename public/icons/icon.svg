@@ -1,1 +1,32 @@
-<svg height="64" shape-rendering="crispEdges" viewBox="0 0 64 64" width="64" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><linearGradient id="a" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#05070f"/><stop offset=".65" stop-color="#10224c"/><stop offset="1" stop-color="#1b3a78"/></linearGradient><clipPath id="b"><rect height="64" rx="12" width="64"/></clipPath><g clip-path="url(#b)"><path d="m0 0h64v64h-64z" fill="url(#a)"/><path d="m32 30-28 34h56z" fill="#0a1630"/><path d="m32 30-28 34h5l24-32z" fill="#ff3e9c"/><path d="m32 30 28 34h-5l-24-32z" fill="#38e8ff"/><g fill="#9beeff"><path d="m31 38h2v4h-2z"/><path d="m31 46h2v6h-2z"/><path d="m31 56h2v8h-2z"/></g><g fill="#9beeff" opacity=".7"><path d="m8 10h1v9h-1z"/><path d="m54 6h1v12h-1z"/><path d="m14 22h1v6h-1z"/><path d="m48 20h1v7h-1z"/></g><path d="m30 14h4v4h-4z" fill="#dffcff"/><path d="m28 18h8v4h-8z" fill="#38e8ff"/><path d="m24 22h16v4h-16z" fill="#2fb8d8"/><path d="m20 26h24v4h-24z" fill="#2fb8d8"/><path d="m30 20h4v4h-4z" fill="#dffcff"/><path d="m14 30h36v4h-36z" fill="#16314c"/><path d="m14 26h6v4h-6z" fill="#ff3e9c"/><path d="m44 26h6v4h-6z" fill="#ff3e9c"/><path d="m20 30h6v4h-6z" fill="#ffa030"/><path d="m38 30h6v4h-6z" fill="#ffa030"/><g fill="#ffd25a"><path d="m21 34h4v3h-4z"/><path d="m39 34h4v3h-4z"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05070f"/>
+      <stop offset=".65" stop-color="#10224c"/>
+      <stop offset="1" stop-color="#1b3a78"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="12"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="64" height="64" fill="url(#bg)"/>
+    <!-- road in perspective, with neon edges -->
+    <path d="M32 30L4 64h56z" fill="#0a1630"/>
+    <path d="M32 30L4 64h5L33 32z" fill="#ff3e9c"/>
+    <path d="M32 30L60 64h-5L31 32z" fill="#38e8ff"/>
+    <g fill="#9beeff"><rect x="31" y="38" width="2" height="4"/><rect x="31" y="46" width="2" height="6"/><rect x="31" y="56" width="2" height="8"/></g>
+    <!-- speed streaks -->
+    <g fill="#9beeff" opacity=".7"><rect x="8" y="10" width="1" height="9"/><rect x="54" y="6" width="1" height="12"/><rect x="14" y="22" width="1" height="6"/><rect x="48" y="20" width="1" height="7"/></g>
+    <!-- the craft: stepped delta in voxels -->
+    <g>
+      <rect x="30" y="14" width="4" height="4" fill="#dffcff"/>
+      <rect x="28" y="18" width="8" height="4" fill="#38e8ff"/>
+      <rect x="24" y="22" width="16" height="4" fill="#2fb8d8"/>
+      <rect x="20" y="26" width="24" height="4" fill="#2fb8d8"/>
+      <rect x="30" y="20" width="4" height="4" fill="#dffcff"/>
+      <rect x="14" y="30" width="36" height="4" fill="#16314c"/>
+      <rect x="14" y="26" width="6" height="4" fill="#ff3e9c"/><rect x="44" y="26" width="6" height="4" fill="#ff3e9c"/>
+      <rect x="20" y="30" width="6" height="4" fill="#ffa030"/><rect x="38" y="30" width="6" height="4" fill="#ffa030"/>
+      <rect x="21" y="34" width="4" height="3" fill="#ffd25a"/><rect x="39" y="34" width="4" height="3" fill="#ffd25a"/>
+    </g>
+  </g>
+</svg>
